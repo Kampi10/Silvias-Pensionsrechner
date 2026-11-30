@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a2b">
+<title>Silvias Pensionsübersicht</title>
+<style>
+:root{color-scheme:dark;--bg:#080f1d;--panel:#14243a;--line:#314b68;--text:#f4f7fc;--muted:#a9bbd0;--gold:#f5cf83;--blue:#91d0ff;--green:#83dfbd}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:26px;background:radial-gradient(ellipse at 50% -18%,#294b70 0,#0b1728 48%,#080f1d 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+main{max-width:1500px;margin:auto}
+header{text-align:center;margin:8px 0 28px}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800}
+h1{font-size:clamp(30px,5vw,45px);letter-spacing:-.045em;margin:8px 0 5px;text-shadow:0 5px 24px #0005}
+.subtitle{color:var(--muted);font-size:14px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.topline label{font-size:13px;color:var(--muted)}
+input{width:76px;padding:9px 10px;border:1px solid #38516f;border-radius:10px;background:#172b43;color:white;font:inherit}
+.updated{font-size:12px;color:#8298b2}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{position:relative;overflow:hidden;background:linear-gradient(145deg,#1a304b 0%,#122238 55%,#101c2e 100%);border:1px solid #38516e;border-radius:24px;padding:21px;min-width:0;box-shadow:0 18px 42px #0004,inset 0 1px #ffffff0c;transition:transform .2s ease,border-color .2s ease}.card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.55}.card:hover{transform:translateY(-3px);border-color:#6486a8}
+.card.earliest{border-color:#a58a58;background:linear-gradient(145deg,#34445a,#172940)}.card.earliest:before{background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.85}
+.card.official{border-color:#47718a}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tag{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d7e5f3;background:#263d58;padding:6px 9px;border-radius:999px;white-space:nowrap}
+.earliest .tag{background:#594a2d;color:#ffe2a2}
+.name{font-size:16px;font-weight:750;line-height:1.3}
+.date{font-size:clamp(22px,2.8vw,29px);font-weight:850;letter-spacing:-.03em;margin:8px 0 15px;font-variant-numeric:tabular-nums}
+.clockrow{display:flex;align-items:center;gap:17px;padding:15px;border-radius:17px;background:#0b192a;border:1px solid #203650}
+
+.workday-display{background:linear-gradient(135deg,#0a192b,#142d49);border:1px solid #3c5e7e;border-radius:19px;padding:16px 17px;text-align:center;box-shadow:inset 0 1px #ffffff0a,0 8px 22px #0002}.workday-layout{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,24px)}.workday-content{flex:1;min-width:0}.clock-panel{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}.clock-panel-label{font-size:10px;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center;white-space:nowrap}.analog-clock{--hand:#f4d28a;position:relative;flex:0 0 clamp(76px,10vw,104px);width:clamp(76px,10vw,104px);aspect-ratio:1;border-radius:50%;border:1px solid #6685a4;background:radial-gradient(circle at 35% 28%,#243e5b,#0a1728 72%);box-shadow:inset 0 0 0 5px #ffffff08,0 6px 18px #0004}.analog-clock:before{content:"";position:absolute;inset:8%;border:1px solid #8ca9c433;border-radius:50%}.clock-digital{position:absolute;left:50%;top:67%;transform:translate(-50%,-50%);z-index:5;text-align:center;white-space:nowrap;padding:3px 6px;border:1px solid #6b91b866;border-radius:7px;background:#081522eF;box-shadow:0 2px 8px #0008;font-variant-numeric:tabular-nums}.clock-digital strong{display:block;font-size:11px;line-height:1.1;color:#f4d28a}.clock-digital span{display:block;font-size:9px;line-height:1.2;color:#dceeff;margin-top:2px}.clock-center{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--gold);left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;box-shadow:0 0 8px #f5cf8388}.clock-hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:5px}.clock-hour{height:25%;width:3px;background:#edf4fb;transform:translateX(-50%) rotate(var(--hour-angle))}.clock-minute{height:34%;width:2px;background:#9bd3ff;transform:translateX(-50%) rotate(var(--minute-angle))}.clock-second{height:39%;width:1px;background:var(--gold);transform:translateX(-50%) rotate(var(--second-angle))}.clock-tick{position:absolute;left:50%;top:7%;width:2px;height:5px;background:#d8e6f4aa;transform-origin:50% 430%;border-radius:2px}
+.workday-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9db4cb;font-weight:800}
+.workday-values{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,1.3vw,14px);flex-wrap:wrap;margin-top:10px}
+.workday-part{display:flex;flex-direction:column;align-items:center;min-width:0}
+.workday-number{font-size:clamp(16px,2.1vw,24px);font-weight:900;letter-spacing:-.045em;color:#f4d28a;font-variant-numeric:tabular-nums;line-height:1.12}
+.workday-number.time{font-size:clamp(14px,1.8vw,20px);color:#f3f7fc}
+.workday-unit{font-size:11px;color:#d9e5f2;font-weight:700;margin-top:3px}
+.calendar-display{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.5vw,16px);flex-wrap:wrap;margin-top:13px;padding:12px 8px 2px;color:#c5d5e6;font-variant-numeric:tabular-nums;border-top:1px solid #ffffff12}
+.calendar-part{display:flex;align-items:baseline;gap:4px}
+.calendar-value{font-size:15px;font-weight:800;color:#eaf2fb}
+.calendar-unit{font-size:10px;color:#9fb2c8;font-weight:650}
+@media(max-width:700px){body{padding:14px}.grid{grid-template-columns:1fr}.card{padding:16px}.analog-clock{flex-basis:76px;width:76px}}
+@media(max-width:700px){body{padding:14px}.grid{grid-template-columns:1fr}.card{padding:16px}.analog-clock{flex-basis:76px;width:76px}}
+
+/* Anzeige der Arbeitsjahre und Arbeitstage vergroessert – Uhr bleibt in Originalgroesse */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{padding:21px}
+.workday-layout{justify-content:stretch;gap:clamp(12px,1.8vw,22px)}
+.clock-panel{order:0;flex:0 0 238px;gap:8px}
+.workday-content{order:1;flex:1;min-width:0}
+.analog-clock{flex:0 0 210px;width:210px}
+.clock-panel-label{font-size:10px;letter-spacing:.07em}
+.clock-digital{top:58%;width:90%;padding:5px 3px;border-radius:8px;white-space:normal;background:rgba(8,21,34,.12);border:1px solid rgba(180,205,230,.18);backdrop-filter:none;box-shadow:none;pointer-events:none}
+.clock-digital strong{font-size:clamp(23px,2.1vw,32px);line-height:1.08;text-shadow:0 1px 3px #000c}
+.clock-digital span{font-size:clamp(12px,1.05vw,15px);line-height:1.1;margin-top:4px;text-shadow:0 1px 3px #000c}
+.clock-tick{height:7px;width:2px}
+@media(max-width:900px){.clock-panel{flex-basis:176px}.analog-clock{flex-basis:168px;width:168px}.clock-digital strong{font-size:25px}.clock-digital span{font-size:12px}}
+@media(max-width:700px){.workday-layout{flex-direction:row;align-items:center;gap:12px}.clock-panel{flex:0 0 158px;width:auto}.analog-clock{flex:0 0 150px;width:150px}.workday-content{width:auto}.workday-display{padding:14px 12px}.grid{grid-template-columns:1fr}}
+@media(max-width:430px){.clock-panel{flex-basis:132px}.analog-clock{flex-basis:124px;width:124px}.clock-digital{width:94%;padding:3px 1px}.clock-digital strong{font-size:16px}.clock-digital span{font-size:9px}.clock-panel-label{font-size:8px;white-space:normal}.workday-values{gap:5px}.workday-number{font-size:17px}.workday-number.time{font-size:15px}.workday-unit{font-size:9px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="kicker">Dein Weg in den Ruhestand</div>
+ <h1>Silvias Pensionsübersicht</h1>
+ <div class="subtitle">Alle möglichen Pensionsantrittsdaten auf einen Blick</div>
+</header>
+<div class="topline">
+ <label>Urlaubstage pro Jahr&nbsp; <input id="vacation" type="number" min="0" max="60" value="33"></label>
+ <div class="updated" id="updated">Wird laufend aktualisiert</div>
+</div>
+<section class="grid" id="cards" aria-live="polite"></section>
+<div class="footnote">Arbeitstage: Montag bis Freitag, abzüglich österreichischer bundesweiter Feiertage und geschätztem Urlaub. Wochenenden werden separat gezählt.</div>
+</main>
+<script>
+const scenarios=[
+ {name:"Frühestmöglich · 62 Jahre",detail:"1. April 2030",date:"2030-04-01",tag:"Frühestmöglich",cls:"earliest"},
+ {name:"62 Jahre",detail:"1. Juli 2030",date:"2030-07-01",tag:"Alter"},
+ {name:"63 Jahre",detail:"1. Jänner 2031",date:"2031-01-01",tag:"Alter"},
+ {name:"63 Jahre",detail:"1. Juli 2031",date:"2031-07-01",tag:"Alter"},
+ {name:"64 Jahre",detail:"1. Jänner 2032",date:"2032-01-01",tag:"Alter"},
+ {name:"65 Jahre",detail:"1. Jänner 2033",date:"2033-01-01",tag:"Alter",cls:"official"}
+];
+const DAY=86400000, AVG_YEAR=365.2425;
+const $=id=>document.getElementById(id);
+function fromISO(s){let [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function addDays(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;return new Date(y,mo-1,day)}
+function holidays(y){let e=easter(y),a=[`${y}-01-01`,`${y}-01-06`,`${y}-05-01`,`${y}-08-15`,`${y}-10-26`,`${y}-11-01`,`${y}-12-08`,`${y}-12-25`,`${y}-12-26`].map(fromISO);[1,39,50,60].forEach(n=>a.push(addDays(e,n)));return new Set(a.map(iso))}
+function calc(target,annual){
+ let now=new Date(),start=addDays(new Date(now.getFullYear(),now.getMonth(),now.getDate()),1),weekdays=0,holidayDays=0,weekends=new Set(),cache={};
+ for(let d=new Date(start);d<target;d=addDays(d,1)){
+  let wd=d.getDay();
+  if(wd===0||wd===6){let sat=new Date(d);if(wd===0)sat.setDate(sat.getDate()-1);weekends.add(iso(sat));continue}
+  let y=d.getFullYear();if(!cache[y])cache[y]=holidays(y);
+  if(cache[y].has(iso(d)))holidayDays++;else weekdays++;
+ }
+ let years=Math.max(0,(target-start)/DAY/AVG_YEAR),vac=Math.min(weekdays,Math.round(years*annual));
+ return {work:Math.max(0,weekdays-vac),weekends:weekends.size,holidays:holidayDays,vacation:vac};
+}
+function fmtDate(d){return new Intl.DateTimeFormat("de-AT",{day:"2-digit",month:"long",year:"numeric"}).format(d)}
+function addCalendarMonths(date,months){
+ let x=new Date(date),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+months);
+ let last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(day,last));return x;
+}
+function calendarParts(now,target){
+ // Vollständige Kalenderjahre zählen; alle danach verbleibenden Monate
+ // werden vollständig in Kalendertage umgerechnet und daher nicht verloren.
+ let cursor=new Date(now),years=0;
+ while(true){
+  let next=new Date(cursor);
+  next.setFullYear(next.getFullYear()+1);
+  if(next<=target){cursor=next;years++}else break;
+ }
+ let remaining=Math.max(0,target.getTime()-cursor.getTime());
+ let days=Math.floor(remaining/DAY);
+ // Sekunden laufen innerhalb der aktuellen Minute weiter; Stunden/Minuten
+ // werden bewusst nicht angezeigt, bleiben aber in der Restzeit berücksichtigt.
+ let seconds=Math.floor((remaining%60000)/1000);
+ return [[years,"Jahre"],[days,"Tage"],[seconds,"Sekunden"]];
+}
+function durationParts(ms){
+ let s=Math.max(0,Math.floor(ms/1000)),days=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+ let y=Math.floor(days/365.2425),mo=Math.floor((days-y*365.2425)/(365.2425/12)),d=Math.floor(days-y*365.2425-mo*(365.2425/12));
+ return {main:`${y} J · ${mo} Mon · ${d} T`,sub:`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")} Std · Min · Sek`,seconds:s};
+}
+function render(){
+ const now=new Date(),annual=Math.max(0,Math.min(60,Number($("vacation").value)||0));
+ const baseline=new Date(2026,10,25);
+ $("cards").innerHTML=scenarios.map((s,i)=>{
+  let target=fromISO(s.date),c=calc(target,annual),ms=target.getTime()-now.getTime(),calendarDays=Math.max(0,Math.ceil(ms/DAY));
+  const workYears=Math.floor(c.work/260),workDays=c.work%260;
+  let dp=durationParts(ms),rp=calendarParts(now,target);
+  return `<article class="card ${s.cls||""}">
+   <div class="cardhead"><div class="name">${s.name}<br><span style="color:var(--muted);font-weight:500">${s.detail}</span></div><span class="tag">${s.tag}</span></div>
+   <div class="date">${fmtDate(target)}</div>
+   <div class="workday-display">
+    <div class="workday-layout">
+     <div class="workday-content">
+      <div class="workday-kicker">Kalender-Restzeit bis zum Pensionsstichtag</div>
+      <div class="workday-values">
+      ${calendarParts(now,target).map(([value,unit])=>`<div class="workday-part"><div class="workday-number ${unit==='Jahre'||unit==='Monate'||unit==='Tage'?'':'time'}">${String(value).padStart(2,"0")}</div><div class="workday-unit">${unit}</div></div>`).join("")}
+      </div>
+     </div>
+     <div class="clock-panel"><div class="clock-panel-label">Verbleibende Arbeitstage</div><div class="analog-clock" aria-hidden="true" style="--hour-angle:${(Math.floor(ms/3600000)%12)*30+(Math.floor(ms%3600000/60000))*0.5}deg;--minute-angle:${Math.floor(ms%3600000/60000)*6}deg;--second-angle:${Math.floor(ms%60000/1000)*6}deg">
+      ${Array.from({length:12},(_,n)=>`<span class="clock-tick" style="transform:translateX(-50%) rotate(${n*30}deg)"></span>`).join("")}
+      <span class="clock-hand clock-hour"></span><span class="clock-hand clock-minute"></span><span class="clock-hand clock-second"></span><span class="clock-center"></span>
+      <div class="clock-digital"><strong>${workYears} J · ${workDays} T</strong><span>Arbeitsjahre · Tage</span></div>
+     </div></div>
+    </div>
+   </div>
+
+  </article>`;
+ }).join("");
+ $("updated").textContent="Stand: "+new Intl.DateTimeFormat("de-AT",{dateStyle:"medium",timeStyle:"medium"}).format(now);
+}
+$("vacation").addEventListener("input",render);
+render();setInterval(render,1000);
+</script>
+</body>
+</html>

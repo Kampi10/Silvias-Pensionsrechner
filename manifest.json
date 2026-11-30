@@ -1,0 +1,9 @@
+{
+  "name": "Silvias Pensionsübersicht",
+  "short_name": "Silvias Pension",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080f1d",
+  "theme_color": "#101a2b",
+  "lang": "de-AT"
+}
